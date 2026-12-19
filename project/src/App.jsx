@@ -3,23 +3,34 @@ import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { Volume2, VolumeX, FastForward } from 'lucide-react';
 import { CONFIG } from './config';
 import { soundEngine } from './utils/soundEngine';
+import StageSizeProvider from './components/StageSizeProvider';
 import StarfieldBackground from './components/StarfieldBackground';
 import Scene1Bears from './components/Scene1Bears';
 
 // Lazy-load heavier scenes so Scene 1 opens instantaneously on mobile
 const Scene2Rafayel = lazy(() => import('./components/Scene2Rafayel'));
-const Scene3CatchStars = lazy(() => import('./components/Scene3CatchStars'));
+const Scene3MagicWords = lazy(() => import('./components/Scene3MagicWords'));
 const Scene4Letter = lazy(() => import('./components/Scene4Letter'));
 const Scene5Finale = lazy(() => import('./components/Scene5Finale'));
 
 const SceneLoader = (
-  <div className="flex min-h-[100dvh] items-center justify-center">
+  <div className="scene-stage items-center justify-center">
     <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#f8b4c8]/30 border-t-[#f6d379]" />
   </div>
 );
 
 export default function App() {
-  const [scene, setScene] = useState(1);
+  const initialParams = useMemo(() => {
+    if (typeof window === 'undefined') return { dev: '', scene: 1 };
+    const sp = new URLSearchParams(window.location.search);
+    const parsedScene = Number(sp.get('scene'));
+    return {
+      dev: sp.get('dev') || '',
+      scene: parsedScene >= 1 && parsedScene <= 5 ? parsedScene : 1,
+    };
+  }, []);
+
+  const [scene, setScene] = useState(initialParams.scene);
   const [replayNonce, setReplayNonce] = useState(0);
   const [audioState, setAudioState] = useState({
     unlocked: soundEngine.unlocked,
@@ -27,12 +38,8 @@ export default function App() {
   });
 
   // Enable ?dev=1 quick scene-skip toolbar & ?dev=nobeat to skip Scene 1's 35s sequence
-  const devParam = useMemo(() => {
-    if (typeof window === 'undefined') return '';
-    return new URLSearchParams(window.location.search).get('dev') || '';
-  }, []);
-  const isDevMode = devParam === '1' || devParam === 'nobeat';
-  const skipBeat = devParam === 'nobeat';
+  const isDevMode = initialParams.dev === '1' || initialParams.dev === 'nobeat';
+  const skipBeat = initialParams.dev === 'nobeat';
 
   useEffect(() => {
     return soundEngine.subscribe(setAudioState);
@@ -80,12 +87,12 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-[100dvh] w-full overflow-hidden text-[#fdf6f0]">
+      <StageSizeProvider>
         <StarfieldBackground variant={bgVariant} />
 
         {/* Top Bar: Subtle Header Tag & Global Sound Toggle */}
-        <header className="safe-top fixed right-4 left-4 z-40 flex items-center justify-between pointer-events-none">
-          <div className="pointer-events-auto rounded-full border border-white/10 bg-[#071327]/55 px-3.5 py-1.5 text-[11px] font-medium text-[#f8b4c8]/90 backdrop-blur-md">
+        <header className="safe-top pointer-events-none fixed z-40 flex items-center justify-between gap-2">
+          <div className="pointer-events-auto max-w-[72vw] truncate rounded-full border border-white/10 bg-[#071327]/55 px-[clamp(0.65rem,2vw,0.9rem)] py-[clamp(0.28rem,0.8dvh,0.4rem)] text-[clamp(10px,2.5vw,12px)] font-medium text-[#f8b4c8]/90 backdrop-blur-md">
             <span className="font-jp">{CONFIG.recipient.headerTag}</span>
           </div>
 
@@ -100,7 +107,7 @@ export default function App() {
             aria-label={
               audioState.muted ? CONFIG.audio.unmuteLabel : CONFIG.audio.muteLabel
             }
-            className="pointer-events-auto flex min-h-[42px] cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-[#0d2240]/75 px-3.5 py-2 text-xs font-semibold text-[#fdf6f0] shadow-lg backdrop-blur-md transition hover:border-[#f8b4c8]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f6d379]"
+            className="pointer-events-auto flex min-h-[clamp(34px,5.2dvh,42px)] shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-[#0d2240]/75 px-[clamp(0.6rem,2vw,0.9rem)] py-1.5 text-[clamp(11px,2.2vw,12px)] font-semibold text-[#fdf6f0] shadow-lg backdrop-blur-md transition hover:border-[#f8b4c8]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f6d379]"
           >
             {audioState.muted ? (
               <>
@@ -148,7 +155,7 @@ export default function App() {
         )}
 
         {/* Main 5-Scene Flow */}
-        <main className="relative z-10 w-full">
+        <main className="relative z-10 flex min-h-0 w-full flex-1 flex-col overflow-hidden">
           <AnimatePresence mode="wait">
             {scene === 1 && (
               <Scene1Bears
@@ -170,7 +177,7 @@ export default function App() {
 
             {scene === 3 && (
               <Suspense key="s3-wrap" fallback={SceneLoader}>
-                <Scene3CatchStars
+                <Scene3MagicWords
                   key={`s3-${replayNonce}`}
                   onComplete={() => setScene(4)}
                 />
@@ -196,7 +203,7 @@ export default function App() {
             )}
           </AnimatePresence>
         </main>
-      </div>
+      </StageSizeProvider>
     </MotionConfig>
   );
 }

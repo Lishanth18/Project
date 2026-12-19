@@ -94,11 +94,11 @@ function ScratchCardPanel({ data, reducedMotion }) {
   };
 
   return (
-    <div className="space-y-3 text-center">
-      <h4 className="font-display text-lg font-bold text-[#fdf6f0]">{data.title}</h4>
-      <p className="text-xs text-[#cbd5e1]/85">{data.subtitle}</p>
+    <div className="space-y-2 text-center">
+      <h4 className="font-display text-[clamp(0.95rem,3vw,1.125rem)] font-bold text-[#fdf6f0]">{data.title}</h4>
+      <p className="text-[clamp(11px,2.3vw,12px)] text-[#cbd5e1]/85">{data.subtitle}</p>
 
-      <div className="relative mx-auto h-40 w-full max-w-sm overflow-hidden rounded-2xl border-2 border-[#f6d379]/60 bg-gradient-to-br from-[#fff5f8] to-[#ffe6ef] p-4 shadow-xl">
+      <div className="relative mx-auto h-[clamp(112px,18dvh,152px)] w-full max-w-sm overflow-hidden rounded-2xl border-2 border-[#f6d379]/60 bg-gradient-to-br from-[#fff5f8] to-[#ffe6ef] p-3 shadow-xl">
         {/* Secret message underneath foil */}
         <div className="flex h-full w-full flex-col items-center justify-center text-center">
           <span className="mb-1 rounded-full bg-[#e06c93]/15 px-3 py-0.5 text-[11px] font-bold text-[#b8466d]">
@@ -174,11 +174,11 @@ function OpenWhenPanel({ data }) {
   const [activeLetter, setActiveLetter] = useState(null);
 
   return (
-    <div className="space-y-3 text-center">
-      <h4 className="font-display text-lg font-bold text-[#fdf6f0]">{data.title}</h4>
-      <p className="text-xs text-[#cbd5e1]/85">{data.subtitle}</p>
+    <div className="space-y-2 text-center">
+      <h4 className="font-display text-[clamp(0.95rem,3vw,1.125rem)] font-bold text-[#fdf6f0]">{data.title}</h4>
+      <p className="text-[clamp(11px,2.3vw,12px)] text-[#cbd5e1]/85">{data.subtitle}</p>
 
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {data.letters.map((letter) => (
           <button
             key={letter.id}
@@ -187,12 +187,12 @@ function OpenWhenPanel({ data }) {
               soundEngine.playPop();
               setActiveLetter(letter);
             }}
-            className="group flex min-h-[54px] cursor-pointer items-center gap-3 rounded-2xl border border-[#f8b4c8]/35 bg-[#fdf6f0]/95 px-4 py-3 text-left text-[#3a2230] shadow-md transition hover:scale-[1.02] hover:border-[#f6d379]"
+            className="group flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-2xl border border-[#f8b4c8]/35 bg-[#fdf6f0]/95 px-3 py-2 text-left text-[#3a2230] shadow-md transition hover:scale-[1.02] hover:border-[#f6d379]"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#ffe3ec] text-lg">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ffe3ec] text-base">
               {letter.emoji}
             </span>
-            <span className="text-xs font-bold leading-snug sm:text-sm">
+            <span className="text-[clamp(11px,2.3vw,13px)] font-bold leading-snug">
               {letter.label}
             </span>
           </button>
@@ -205,7 +205,7 @@ function OpenWhenPanel({ data }) {
             initial={{ opacity: 0, y: 10, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 6 }}
-            className="relative mt-3 rounded-2xl border-2 border-[#f6d379]/60 bg-[#fff9f5] p-5 text-left text-[#36222c] shadow-2xl"
+            className="relative mt-2 rounded-2xl border-2 border-[#f6d379]/60 bg-[#fff9f5] p-3.5 text-left text-[#36222c] shadow-2xl"
           >
             <button
               type="button"
@@ -292,10 +292,10 @@ function WishLanternPanel({ data, recipientName, reducedMotion }) {
   };
 
   return (
-    <div className="relative space-y-3 overflow-hidden text-center">
-      <h4 className="font-display text-lg font-bold text-[#fdf6f0]">{data.title}</h4>
-      <p className="text-xs text-[#cbd5e1]/85">{data.subtitle}</p>
-      <p className="mx-auto max-w-md rounded-xl border border-[#f6d379]/30 bg-[#f6d379]/10 px-3 py-1.5 text-[11px] font-medium text-[#f6d379]">
+    <div className="relative space-y-2 overflow-hidden text-center">
+      <h4 className="font-display text-[clamp(0.95rem,3vw,1.125rem)] font-bold text-[#fdf6f0]">{data.title}</h4>
+      <p className="text-[clamp(11px,2.3vw,12px)] text-[#cbd5e1]/85">{data.subtitle}</p>
+      <p className="mx-auto max-w-md rounded-xl border border-[#f6d379]/30 bg-[#f6d379]/10 px-3 py-1 text-[11px] font-medium text-[#f6d379]">
         {data.deliveryNote}
       </p>
 
@@ -325,18 +325,18 @@ function WishLanternPanel({ data, recipientName, reducedMotion }) {
         )}
       </AnimatePresence>
 
-      <form onSubmit={handleSendWish} className="mx-auto max-w-md space-y-2.5">
+      <form onSubmit={handleSendWish} className="mx-auto max-w-md space-y-2">
         <textarea
-          rows={3}
+          rows={2}
           value={wishText}
           onChange={(e) => setWishText(e.target.value)}
           placeholder={data.placeholder}
-          className="w-full rounded-2xl border border-white/20 bg-[#071327]/70 px-4 py-3 text-sm text-[#fdf6f0] placeholder-[#cbd5e1]/45 focus:border-[#f6d379] focus:outline-none"
+          className="w-full rounded-2xl border border-white/20 bg-[#071327]/70 px-3.5 py-2 text-sm text-[#fdf6f0] placeholder-[#cbd5e1]/45 focus:border-[#f6d379] focus:outline-none"
         />
         <button
           type="submit"
           disabled={!wishText.trim() || sending}
-          className="inline-flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#f8b4c8] to-[#f6d379] px-6 py-2.5 text-sm font-bold text-[#071327] shadow-lg transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#f8b4c8] to-[#f6d379] px-5 py-2 text-xs font-bold text-[#071327] shadow-lg transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm"
         >
           <Send className="h-4 w-4" />
           {sending ? data.sendingLabel : data.sendButton}
@@ -419,16 +419,16 @@ function KanjiQuizPanel({ data, reducedMotion }) {
   const isFinished = qIdx >= data.questions.length;
 
   return (
-    <div className="space-y-4 text-center">
+    <div className="space-y-2.5 text-center">
       <div>
-        <h4 className="font-display text-lg font-bold text-[#fdf6f0]">{data.title}</h4>
-        <p className="mt-0.5 text-xs text-[#cbd5e1]/85">{data.subtitle}</p>
+        <h4 className="font-display text-[clamp(0.95rem,3vw,1.125rem)] font-bold text-[#fdf6f0]">{data.title}</h4>
+        <p className="mt-0.5 text-[clamp(11px,2.3vw,12px)] text-[#cbd5e1]/85">{data.subtitle}</p>
       </div>
 
       {/* Stroke-order Animation Box for 誕生日 */}
-      <div className="mx-auto max-w-md rounded-2xl border border-[#f8b4c8]/35 bg-[#071327]/75 p-4">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="font-jp text-xs font-bold text-[#f6d379]">
+      <div className="mx-auto max-w-md rounded-2xl border border-[#f8b4c8]/35 bg-[#071327]/75 p-3">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <span className="font-jp text-[11px] font-bold text-[#f6d379]">
             {data.kanjiReading}
           </span>
           <button
@@ -437,16 +437,16 @@ function KanjiQuizPanel({ data, reducedMotion }) {
               soundEngine.playPop();
               setAnimNonce((n) => n + 1);
             }}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#fdf6f0] hover:bg-white/20"
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#fdf6f0] hover:bg-white/20"
           >
-            <RotateCcw className="h-3 w-3" /> Replay Strokes
+            <RotateCcw className="h-3 w-3" /> Replay
           </button>
         </div>
 
         <svg
           key={animNonce}
           viewBox="0 0 310 104"
-          className="mx-auto h-24 w-full max-w-[300px]"
+          className="mx-auto h-[clamp(58px,11dvh,84px)] w-full max-w-[280px]"
           aria-label="Stroke order animation for 誕生日"
         >
           {/* Guide boxes */}
@@ -518,15 +518,15 @@ function KanjiQuizPanel({ data, reducedMotion }) {
 
       {/* Mini Quiz */}
       {!isFinished ? (
-        <div className="mx-auto max-w-md rounded-2xl border border-white/15 bg-[#0d2240]/75 p-4 text-left">
-          <div className="mb-2 flex items-center justify-between text-[11px] font-bold text-[#f8b4c8]">
+        <div className="mx-auto max-w-md rounded-2xl border border-white/15 bg-[#0d2240]/75 p-3 text-left">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-[#f8b4c8]">
             <span>Question {qIdx + 1} / {data.questions.length}</span>
             <span>Score: {score}</span>
           </div>
-          <p className="font-display text-sm font-bold text-[#fdf6f0] sm:text-base">
+          <p className="font-display text-[clamp(12px,2.8vw,14px)] font-bold text-[#fdf6f0]">
             {q.question}
           </p>
-          <div className="mt-3 space-y-2">
+          <div className="mt-2 space-y-1.5">
             {q.options.map((opt, idx) => {
               const picked = selected === idx;
               const isCorrect = idx === q.correctIndex;
@@ -550,7 +550,7 @@ function KanjiQuizPanel({ data, reducedMotion }) {
                       soundEngine.playPop();
                     }
                   }}
-                  className={`w-full cursor-pointer rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition sm:text-sm ${cls}`}
+                  className={`w-full cursor-pointer rounded-xl border px-3 py-1.5 text-left text-[clamp(11px,2.5vw,13px)] font-semibold transition ${cls}`}
                 >
                   {opt}
                 </button>
@@ -605,7 +605,7 @@ function KanjiQuizPanel({ data, reducedMotion }) {
 /**
  * Tabbed Bonus Surprises Dock for Scene 5.
  */
-export default function FinaleExtras() {
+export default function FinaleExtras({ onClose, className = '' }) {
   const prefersReducedMotion = useReducedMotion();
   const { extras, recipient } = CONFIG;
   const [activeTab, setActiveTab] = useState('scratch');
@@ -618,13 +618,25 @@ export default function FinaleExtras() {
   ];
 
   return (
-    <section className="mx-auto mt-6 w-full max-w-xl rounded-[2rem] border border-[#f8b4c8]/30 bg-[#0d2240]/82 p-5 shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:p-6">
-      <h3 className="text-center font-display text-base font-extrabold tracking-wide text-[#f6d379] uppercase">
+    <section
+      className={`relative w-full max-w-xl rounded-[clamp(1.25rem,3.5vw,2rem)] border border-[#f8b4c8]/30 bg-[#0d2240]/88 p-[clamp(0.85rem,2.5vw,1.35rem)] shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-xl ${className}`}
+    >
+      {onClose && (
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close bonus surprises"
+          className="absolute top-3 right-3 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/10 text-[#fdf6f0] hover:bg-white/20"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      )}
+      <h3 className="pr-8 text-center font-display text-[clamp(0.85rem,2.8vw,1rem)] font-extrabold tracking-wide text-[#f6d379] uppercase">
         {extras.sectionTitle}
       </h3>
 
       {/* Thumb-friendly Tab Pills */}
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+      <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -636,7 +648,7 @@ export default function FinaleExtras() {
                 soundEngine.playPop();
                 setActiveTab(tab.id);
               }}
-              className={`inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition ${
+              className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full px-3 py-1.5 text-[clamp(11px,2.3vw,12px)] font-bold transition ${
                 active
                   ? 'bg-gradient-to-r from-[#f8b4c8] to-[#f6d379] text-[#071327] shadow-md'
                   : 'border border-white/20 bg-white/8 text-[#fdf6f0] hover:bg-white/15'
@@ -649,7 +661,7 @@ export default function FinaleExtras() {
         })}
       </div>
 
-      <div className="mt-5">
+      <div className="mt-3.5">
         {activeTab === 'scratch' && (
           <ScratchCardPanel
             data={extras.scratchCard}

@@ -22,7 +22,7 @@ export default function Scene4Letter({ onComplete }) {
   const [heartbeatPulse, setHeartbeatPulse] = useState(false);
 
   const triggeredHeartbeatsRef = useRef(new Set());
-  const scrollEndRef = useRef(null);
+  const scrollBodyRef = useRef(null);
 
   // Gently dip music volume during the emotional letter scene
   useEffect(() => {
@@ -71,10 +71,13 @@ export default function Scene4Letter({ onComplete }) {
     return () => clearTimeout(nextTimer);
   }, [charIndex, finishedTyping, isOpen, paraIndex, prefersReducedMotion, scene4.paragraphs]);
 
-  // Smoothly keep new typed lines in view on mobile
+  // Smoothly keep new typed lines in view inside the letter card only
   useEffect(() => {
-    if (isOpen) {
-      scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (isOpen && scrollBodyRef.current) {
+      scrollBodyRef.current.scrollTo({
+        top: scrollBodyRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
     }
   }, [isOpen, paraIndex, finishedTyping]);
 
@@ -103,7 +106,7 @@ export default function Scene4Letter({ onComplete }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, y: -14 }}
       transition={{ duration: 0.7 }}
-      className="relative z-10 flex min-h-[100dvh] w-full flex-col items-center justify-center px-4 py-18 sm:px-6"
+      className="scene-stage relative z-10 items-center justify-center"
     >
       <AnimatePresence mode="wait">
         {!isOpen ? (
@@ -116,7 +119,7 @@ export default function Scene4Letter({ onComplete }) {
             transition={{ duration: 0.55 }}
             className="flex flex-col items-center text-center"
           >
-            <p className="mb-5 text-xs font-semibold tracking-widest text-[#f8b4c8] uppercase">
+            <p className="mb-[clamp(0.75rem,2.5dvh,1.25rem)] text-[clamp(10px,2.5vw,12px)] font-semibold tracking-widest text-[#f8b4c8] uppercase">
               {scene4.envelopePrompt}
             </p>
 
@@ -126,7 +129,7 @@ export default function Scene4Letter({ onComplete }) {
               whileHover={prefersReducedMotion ? undefined : { scale: 1.04, y: -4 }}
               whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
               aria-label="Open your birthday letter"
-              className="group relative cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f6d379] rounded-3xl"
+              className="group relative cursor-pointer rounded-3xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f6d379]"
             >
               {/* Soft outer glow */}
               <div
@@ -137,7 +140,7 @@ export default function Scene4Letter({ onComplete }) {
               {/* Envelope SVG */}
               <svg
                 viewBox="0 0 320 220"
-                className="relative h-52 w-76 sm:h-60 sm:w-88 drop-shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
+                className="relative h-auto w-[clamp(210px,min(72vw,52dvh),352px)] drop-shadow-[0_20px_40px_rgba(0,0,0,0.55)]"
               >
                 <defs>
                   <linearGradient id="envBody" x1="0" y1="0" x2="1" y2="1">
@@ -234,131 +237,137 @@ export default function Scene4Letter({ onComplete }) {
               scale: heartbeatPulse && !prefersReducedMotion ? [1, 1.015, 1] : 1,
             }}
             transition={{ duration: 0.65 }}
-            className={`relative w-full max-w-lg rounded-[2rem] border bg-[#fdf6f0] px-6 py-8 text-[#2f2329] shadow-[0_24px_65px_rgba(0,0,0,0.65)] sm:px-9 sm:py-10 ${
+            className={`relative flex max-h-full w-full max-w-lg flex-col overflow-hidden rounded-[clamp(1.25rem,4vw,2rem)] border bg-[#fdf6f0] text-[#2f2329] shadow-[0_24px_65px_rgba(0,0,0,0.65)] ${
               heartbeatPulse
                 ? 'border-[#f8b4c8] ring-4 ring-[#f8b4c8]/30'
                 : 'border-[#f6d379]/50'
             }`}
           >
-            {/* Letter Header */}
-            <div className="mb-5 flex items-center justify-between border-b border-[#e8cfd7] pb-3">
-              <div>
-                <p className="text-[11px] font-bold tracking-widest text-[#c95c81] uppercase">
-                  17 January 2027
-                </p>
-                <h2 className="font-display text-xl font-bold text-[#23192d] sm:text-2xl">
-                  {scene4.title}
-                </h2>
-              </div>
-              <Heart className="h-5 w-5 fill-[#e67397] text-[#e67397]" />
-            </div>
-
-            {/* Typewriter Paragraphs */}
-            <div className="space-y-4 text-[15px] leading-relaxed text-[#382a32] sm:text-base">
-              {scene4.paragraphs.map((para, idx) => {
-                if (idx > paraIndex) return null;
-                const visibleText =
-                  idx < paraIndex
-                    ? para.text
-                    : para.text.slice(0, charIndex);
-
-                return (
-                  <p
-                    key={idx}
-                    className={`transition-colors duration-500 ${
-                      para.heartbeat ? 'font-medium text-[#23192d]' : ''
-                    }`}
-                  >
-                    {visibleText}
-                    {idx === paraIndex && !finishedTyping && (
-                      <span className="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-[#c95c81] align-middle" />
-                    )}
+            {/* Fixed Letter Header */}
+            <div className="shrink-0 px-[clamp(1rem,4vw,2.25rem)] pt-[clamp(0.9rem,2.6dvh,1.75rem)]">
+              <div className="flex items-center justify-between border-b border-[#e8cfd7] pb-[clamp(0.5rem,1.5dvh,0.85rem)]">
+                <div>
+                  <p className="text-[clamp(10px,2.2vw,11px)] font-bold tracking-widest text-[#c95c81] uppercase">
+                    17 January 2027
                   </p>
-                );
-              })}
+                  <h2 className="font-display text-[clamp(1.05rem,3.8vw,1.5rem)] font-bold leading-tight text-[#23192d]">
+                    {scene4.title}
+                  </h2>
+                </div>
+                <Heart className="h-5 w-5 shrink-0 fill-[#e67397] text-[#e67397]" />
+              </div>
             </div>
 
-            {/* Optional Personal Photos from config.assets.photos */}
-            {finishedTyping && Array.isArray(assets.photos) && assets.photos.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-6 grid grid-cols-2 gap-3"
-              >
-                {assets.photos.map((src, i) => (
-                  <div
-                    key={src}
-                    className="overflow-hidden rounded-xl border border-[#e8cfd7] bg-white p-1.5 shadow-sm"
-                  >
-                    <img
-                      src={src}
-                      alt={`Memory ${i + 1}`}
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.parentElement.style.display = 'none';
-                      }}
-                      className="h-32 w-full rounded-lg object-cover"
-                    />
-                  </div>
-                ))}
-              </motion.div>
-            )}
+            {/* Scrollable Letter Body (the ONLY place that scrolls, inside its own card with edge fades) */}
+            <div
+              ref={scrollBodyRef}
+              className="letter-scroll-fade min-h-0 flex-1 px-[clamp(1rem,4vw,2.25rem)] py-[clamp(0.9rem,2.4dvh,1.5rem)]"
+            >
+              {/* Typewriter Paragraphs */}
+              <div className="space-y-[clamp(0.65rem,1.8dvh,1rem)] text-[clamp(0.875rem,2.8vw,1rem)] leading-relaxed text-[#382a32]">
+                {scene4.paragraphs.map((para, idx) => {
+                  if (idx > paraIndex) return null;
+                  const visibleText =
+                    idx < paraIndex
+                      ? para.text
+                      : para.text.slice(0, charIndex);
 
-            {/* Japanese Closing + English Meaning + Signature */}
-            <AnimatePresence>
-              {finishedTyping && (
+                  return (
+                    <p
+                      key={idx}
+                      className={`transition-colors duration-500 ${
+                        para.heartbeat ? 'font-medium text-[#23192d]' : ''
+                      }`}
+                    >
+                      {visibleText}
+                      {idx === paraIndex && !finishedTyping && (
+                        <span className="ml-0.5 inline-block h-4 w-0.5 animate-pulse bg-[#c95c81] align-middle" />
+                      )}
+                    </p>
+                  );
+                })}
+              </div>
+
+              {/* Optional Personal Photos from config.assets.photos */}
+              {finishedTyping && Array.isArray(assets.photos) && assets.photos.length > 0 && (
                 <motion.div
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55 }}
-                  className="mt-7 border-t border-[#e8cfd7] pt-5 text-center"
+                  className="mt-5 grid grid-cols-2 gap-3"
                 >
-                  <p className="font-serif-jp text-base font-semibold text-[#b8466d] sm:text-lg">
-                    {scene4.japaneseClosing.jp}
-                  </p>
-                  {scene4.japaneseClosing.romaji && (
-                    <p className="mt-1 text-xs italic text-[#7a5b67]">
-                      {scene4.japaneseClosing.romaji}
-                    </p>
-                  )}
-                  <p className="mt-1 text-sm font-medium text-[#382a32]">
-                    {scene4.japaneseClosing.english}
-                  </p>
-
-                  <p className="mt-5 text-right font-display text-sm font-bold text-[#6e4354]">
-                    {scene4.signature}
-                  </p>
-
-                  <motion.button
-                    type="button"
-                    whileHover={prefersReducedMotion ? undefined : { scale: 1.04 }}
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-                    onClick={() => {
-                      soundEngine.playSparkle();
-                      onComplete?.();
-                    }}
-                    className="mt-6 inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#e67397] via-[#f08cae] to-[#f6d379] px-7 py-3 text-sm font-bold text-[#071327] shadow-[0_8px_24px_rgba(230,115,151,0.38)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b8466d]"
-                  >
-                    <Sparkles className="h-4 w-4" />
-                    {scene4.nextButton}
-                  </motion.button>
+                  {assets.photos.map((src, i) => (
+                    <div
+                      key={src}
+                      className="overflow-hidden rounded-xl border border-[#e8cfd7] bg-white p-1.5 shadow-sm"
+                    >
+                      <img
+                        src={src}
+                        alt={`Memory ${i + 1}`}
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.parentElement.style.display = 'none';
+                        }}
+                        className="h-28 w-full rounded-lg object-cover"
+                      />
+                    </div>
+                  ))}
                 </motion.div>
               )}
-            </AnimatePresence>
 
-            {!finishedTyping && (
-              <div className="mt-4 text-right">
-                <button
-                  type="button"
-                  onClick={handleRevealAll}
-                  className="cursor-pointer text-xs font-medium text-[#9b6a7c] underline underline-offset-4 hover:text-[#6e4354]"
-                >
-                  Read all at once
-                </button>
-              </div>
-            )}
+              {/* Japanese Closing + English Meaning + Signature */}
+              <AnimatePresence>
+                {finishedTyping && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.55 }}
+                    className="mt-6 border-t border-[#e8cfd7] pt-4 text-center"
+                  >
+                    <p className="font-serif-jp text-[clamp(0.95rem,3vw,1.15rem)] font-semibold text-[#b8466d]">
+                      {scene4.japaneseClosing.jp}
+                    </p>
+                    {scene4.japaneseClosing.romaji && (
+                      <p className="mt-1 text-xs italic text-[#7a5b67]">
+                        {scene4.japaneseClosing.romaji}
+                      </p>
+                    )}
+                    <p className="mt-1 text-[clamp(0.8rem,2.6vw,0.9rem)] font-medium text-[#382a32]">
+                      {scene4.japaneseClosing.english}
+                    </p>
 
-            <div ref={scrollEndRef} />
+                    <p className="mt-4 text-right font-display text-[clamp(0.8rem,2.6vw,0.9rem)] font-bold text-[#6e4354]">
+                      {scene4.signature}
+                    </p>
+
+                    <motion.button
+                      type="button"
+                      whileHover={prefersReducedMotion ? undefined : { scale: 1.04 }}
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+                      onClick={() => {
+                        soundEngine.playSparkle();
+                        onComplete?.();
+                      }}
+                      className="mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full bg-gradient-to-r from-[#e67397] via-[#f08cae] to-[#f6d379] px-6 py-2.5 text-[clamp(0.85rem,2.8vw,0.95rem)] font-bold text-[#071327] shadow-[0_8px_24px_rgba(230,115,151,0.38)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#b8466d]"
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      {scene4.nextButton}
+                    </motion.button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {!finishedTyping && (
+                <div className="mt-4 text-right">
+                  <button
+                    type="button"
+                    onClick={handleRevealAll}
+                    className="cursor-pointer text-xs font-medium text-[#9b6a7c] underline underline-offset-4 hover:text-[#6e4354]"
+                  >
+                    Read all at once
+                  </button>
+                </div>
+              )}
+            </div>
           </motion.article>
         )}
       </AnimatePresence>

@@ -131,9 +131,9 @@ export default function StarfieldBackground({ variant = 'night' }) {
             style={{ left: heart.left, width: heart.size, height: heart.size }}
             animate={
               prefersReducedMotion
-                ? { y: '-25vh', opacity: 0.25 }
+                ? { y: '-25dvh', opacity: 0.25 }
                 : {
-                    y: ['0vh', '-112vh'],
+                    y: ['0dvh', '-112dvh'],
                     x: [0, heart.drift, -heart.drift * 0.5, 0],
                     scale: [0.85, 1.05, 0.9],
                     opacity: [0, 0.45, 0.35, 0],
@@ -163,9 +163,9 @@ export default function StarfieldBackground({ variant = 'night' }) {
             style={{ left: petal.left, width: petal.size, height: petal.size }}
             animate={
               prefersReducedMotion
-                ? { y: '25vh', opacity: 0.35 }
+                ? { y: '25dvh', opacity: 0.35 }
                 : {
-                    y: ['-5vh', '108vh'],
+                    y: ['-5dvh', '108dvh'],
                     x: [0, petal.drift, -petal.drift * 0.5, petal.drift * 0.4],
                     rotate: [0, 180, 360],
                     opacity: [0, 0.8, 0.75, 0],
@@ -206,9 +206,9 @@ export default function StarfieldBackground({ variant = 'night' }) {
             }}
             animate={
               prefersReducedMotion
-                ? { y: '-35vh', opacity: 0.25 }
+                ? { y: '-35dvh', opacity: 0.25 }
                 : {
-                    y: ['0vh', '-110vh'],
+                    y: ['0dvh', '-110dvh'],
                     x: [0, bubble.id % 2 === 0 ? 12 : -12, 0],
                     opacity: [0, 0.5, 0.4, 0],
                   }

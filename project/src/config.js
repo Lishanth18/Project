@@ -9,6 +9,23 @@
 
 // Exact loop duration (ms) extracted from bonk.webp (12 frames × 80ms = 960ms)
 export const BONK_LOOP_MS = 960;
+// Maximum bonk scene duration (ms), default 9000 (clamped <= 30000 in code)
+export const BONK_DURATION_MS = 9000;
+
+// Scene 2 display mode: "pan" | "blur" | "landscape" (override anytime with ?videoMode=blur)
+export const videoMode = 'pan';
+
+// Horizontal focus keyframes for Scene 2 "pan" mode (x: 0 = left, 1 = right)
+export const videoFocus = [
+  { t: 0, x: 0.46 },
+  { t: 2.0, x: 0.49 },
+  { t: 4.5, x: 0.42 },
+  { t: 5.5, x: 0.41 },
+  { t: 7.0, x: 0.48 },
+  { t: 9.0, x: 0.49 },
+  { t: 11.5, x: 0.45 },
+  { t: 14.5, x: 0.46 },
+];
 
 export const CONFIG = {
   // --------------------------------------------------------------------------
@@ -53,8 +70,7 @@ export const CONFIG = {
     rafayelVideo: '/assets/rafayel-video.mp4',
     rafayelPoster: '/assets/rafayel.png',
     music: '/assets/music.mp3',
-    // Optional personal voice note & photos for Scene 4 & Scene 5 balloons/gifts
-    voiceNote: '/assets/voice-note.mp3',
+    // Optional personal photos for Scene 4 & Scene 5 golden balloon
     goldenBalloonPhoto: '/assets/photos/memory-1.jpg',
     photos: [
       // '/assets/photos/memory-1.jpg',
@@ -79,7 +95,7 @@ export const CONFIG = {
     sceneNames: {
       1: 'Two Bears',
       2: 'Rafayel',
-      3: 'Catch the Stars',
+      3: 'Magic Words',
       4: 'The Letter',
       5: 'Make a Wish',
     },
@@ -126,8 +142,7 @@ export const CONFIG = {
   // --------------------------------------------------------------------------
   scene1: {
     bonkLoopMs: BONK_LOOP_MS,
-    scoldDurationMs: 32000,       // ~32s full scolding loop before softening
-    scoldReducedMotionMs: 6000,   // 6s version for prefers-reduced-motion
+    bonkDurationMs: BONK_DURATION_MS, // Capped at <= 30000ms in code
     eyebrow: 'A little midnight secret ✨',
     question: 'I did something for you... do you wanna see it?',
     japaneseSub: 'ちょっとだけ、見てみない？',
@@ -142,19 +157,17 @@ export const CONFIG = {
     scoldScene: {
       badgeTemplate: "Lisanth's bumps: {count}",
       bonkPopWord: 'BONK!',
-      captionIntervalMs: 4200, // Typed one after another every ~3-4s
-      // Edit or reorder these lines freely — they appear in this exact order!
+      // Edit or reorder these lines freely — they cycle during the bonk loop!
       captionsOrder: [
         'Hmph! Why did you press NO?! 😤',
         'Look what happened to Lisanth because of you 🥺',
         'I worked SO hard on this surprise!',
-        "I'm counting to three... 1... 2...",
-        'Press YES or he gets bonked again!',
-        "Okay, okay... I'm only a little bit angry now 🥹",
+        'Press YES or he gets bonked again! 😤',
       ],
-      softenCookieLine: 'Here... one peace-offering cookie for Lisanth 🍪♡',
+      stillCaption: 'Okay, okay... now say yes properly, please? 🥺✨',
+      tryAgainButton: 'Try again 😤',
       finalPromptLine: 'So... will you press YES now?',
-      reducedMotionCaption: "Hmph! Press YES next time, okay? 🥹🍪",
+      reducedMotionCaption: "Hmph! Press YES next time, okay? 🥹✨",
     },
 
     // Post-scold runaway "No" button reactions (order = array order!)
@@ -174,11 +187,16 @@ export const CONFIG = {
   // 7. SCENE 2 — RAFAYEL'S BIRTHDAY WISHES
   // --------------------------------------------------------------------------
   scene2: {
+    videoMode,
+    videoFocus,
     eyebrow: 'From across the ocean tides 🌊',
     title: 'A Special Message for Subi',
     japaneseAccent: 'あなたへの特別なメッセージ',
     loadingText: 'Opening the ocean portal...',
     playFallbackButton: 'Tap to Play with Sound',
+    landscapeHint: 'Turn your phone sideways',
+    fullscreenButton: 'Fullscreen',
+    exitFullscreenButton: 'Exit Fullscreen',
     videoMissingTitle: 'Someone from Lemuria is waiting...',
     videoMissingMessage:
       'Video file (/assets/rafayel-video.mp4) could not be played, so enjoy this portrait while imagining his voice wishing you the happiest 22nd birthday!',
@@ -207,37 +225,89 @@ export const CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // 8. SCENE 3 — MINI GAME: "CATCH THE STARS FOR SUBI"
+  // 8. SCENE 3 — "MAGIC WORDS" (Say the 3 Japanese Spells Aloud!)
   // --------------------------------------------------------------------------
   scene3: {
-    title: 'Catch the Stars for Subi',
-    subtitle: 'Drag or use arrow keys to catch glowing wishes ✨',
-    targetCatches: 10,
-    winTitle: 'You win!! ✨',
-    winMessage: 'Every single star belongs to you, Subi-chan!',
-    continueButton: 'Open Your Letter 💌',
-    catchMessages: [
-      'You make every ordinary day feel like an anime movie scene 🌸',
-      '[INSIDE JOKE #1 — Replace with a funny moment between you two!]',
-      'Future Tokyo resident energy right here 🇯🇵✨',
-      '22 looks ridiculously good on you already 💫',
-      '[INSIDE JOKE #2 — Replace with your favourite shared laugh!]',
-      'Certified Japanese pro & certified best person ever 📜♡',
-      'Even Rafayel would paint the ocean pink for your birthday 🎨',
-      '10/10 smile. Would cross seven oceans to see it again 🌊',
-      '[SWEET NOTE — Replace with something you admire about her!]',
-      'Reminder: you are deeply, endlessly appreciated today & always ✨',
-    ],
-    goldenStar: {
-      badge: '★ Rare Golden Star ★',
-      message:
-        '[GOLDEN STAR MESSAGE — Replace with a special memory or compliment just for her!]',
+    eyebrow: 'A quiet midnight room 🌙',
+    title: 'Magic Words',
+    subtitle: 'Say each Japanese spell aloud to wake Lisanth ✨',
+    sleepBubble: 'Zzz...',
+    listenButton: 'Listen',
+    micPromptLabel: 'Tap to Speak',
+    listeningLabel: 'Listening...',
+    heardLabel: 'Heard:',
+    missMessage: 'Almost! Try again 🌸',
+    noSpeechMessage: "Didn't catch that — try speaking a little closer 🌸",
+    micDeniedMessage: 'Mic permission denied — tap below to cast the spell ✨',
+    networkErrorMessage: 'Speech service hiccup — try again or tap below ✨',
+    unsupportedMessage: 'Voice recognition is unavailable here — tap below to cast the spell ✨',
+    inAppBrowserNotice: 'Open this link in Chrome or Safari for the mic to work',
+    httpsNotice: 'Mic requires HTTPS — tap below to cast the spell ✨',
+    nomicDevNotice: 'Dev mode (?dev=nomic): using tap fallback',
+    tapFallbackButton: 'Tap to cast the spell',
+    privacyNote:
+      "Your browser's speech service listens to your voice. Nothing is recorded by this site.",
+    spellStepTemplate: 'Spell {current} of {total}',
+    finalCelebration: {
+      captionMeaning: 'Happy Birthday, Subi',
+      envelopePrompt: 'Lisanth has a glowing letter just for you ✨',
+      envelopeButton: 'Open Your Letter 💌',
     },
-    traps: [
-      { label: 'Monday', emoji: '📅', reaction: 'Ew, Monday! Bonked away!' },
-      { label: 'Homework', emoji: '📚', reaction: 'No studying on your birthday!!' },
-      { label: 'Alarm Clock', emoji: '⏰', reaction: 'Snoozed! Sleep in today~' },
-      { label: 'Kanji Test', emoji: '漢', reaction: 'Not today, sensei! 💨' },
+    spells: [
+      {
+        id: 'ohayou',
+        phrase: 'おはよう',
+        hiragana: 'おはよう',
+        romaji: 'ohayou',
+        english: 'Good morning',
+        lisanthLine: 'Subi?! You came!',
+        accepted: [
+          'おはよう',
+          'おはようございます',
+          'お早う',
+          'お早うございます',
+          'おはよ',
+          'ohayou',
+          'ohayo',
+        ],
+      },
+      {
+        id: 'arigatou',
+        phrase: 'ありがとう',
+        hiragana: 'ありがとう',
+        romaji: 'arigatou',
+        english: 'Thank you',
+        lisanthLine:
+          'Thank you for bringing so much warmth into every single day, Subi. Look outside for you~ 🌸',
+        accepted: [
+          'ありがとう',
+          'ありがとうございます',
+          '有難う',
+          '有難うございます',
+          'ありがと',
+          'arigatou',
+          'arigato',
+        ],
+      },
+      {
+        id: 'otanjoubi',
+        phrase: 'お誕生日おめでとう',
+        hiragana: 'おたんじょうびおめでとう',
+        romaji: 'otanjoubi omedetou',
+        english: 'Happy birthday',
+        lisanthLine:
+          'Happy Birthday, Subi!! Every firework in the midnight sky is lighting up for you! 🎆',
+        accepted: [
+          'お誕生日おめでとう',
+          'たんじょうびおめでとう',
+          'おたんじょうびおめでとう',
+          'お誕生日おめでとうございます',
+          'たんじょうび',
+          'おめでとう',
+          'otanjoubi omedetou',
+          'happy birthday',
+        ],
+      },
     ],
   },
 
@@ -284,7 +354,7 @@ export const CONFIG = {
     bannerText: 'Happy Birthday, Subi!',
     japaneseBannerSub: '素敵な22歳になりますように 🌸',
     bearBowLine: "Told you she'd say yes.",
-    tapHint: 'Tap the balloons, gifts, cake & bears to discover surprises ✨',
+    tapHint: 'Tap the balloons, cake & bears to discover surprises ✨',
     replayAllButton: 'Replay From Start ↺',
 
     candle: {
@@ -393,48 +463,6 @@ export const CONFIG = {
           color: '#f6d379',
           message: 'Pop! Sending you a million warm bear hugs today 🍯💛',
           revealsPhoto: false,
-        },
-      ],
-      gifts: [
-        {
-          id: 'gift-memory',
-          kind: 'memory',
-          label: 'Memory Box',
-          badge: '🎁 Memory',
-          x: 83,
-          y: 44,
-          w: 16,
-          h: 11,
-          title: 'A Little Memory 💝',
-          body: '[GIFT MEMORY — Replace with a sweet specific memory you two share!]',
-        },
-        {
-          id: 'gift-voice',
-          kind: 'voice',
-          label: 'Voice Note',
-          badge: '🎙️ Voice',
-          x: 89,
-          y: 55,
-          w: 11,
-          h: 8,
-          title: 'A Voice Note For You 🎙️',
-          body: 'Press play to hear my birthday message (drop /public/assets/voice-note.mp3 to enable audio!).',
-          missingNote:
-            'Audio file (/assets/voice-note.mp3) is not added yet — imagine me saying how proud I am of you, happy birthday Subi! ♡',
-        },
-        {
-          id: 'gift-japanese',
-          kind: 'japanese',
-          label: 'Japanese Gift',
-          badge: '🇯🇵 Word',
-          x: 89,
-          y: 63,
-          w: 11,
-          h: 9,
-          title: 'Japanese Word of the Day 🌸',
-          word: '宝物 (たからもの)',
-          romaji: 'Takaramono',
-          meaning: 'Treasure — because that is literally what you are to me.',
         },
       ],
       bears: {
